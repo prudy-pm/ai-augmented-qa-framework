@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI-Augmented QA Framework — Transaction Science | BSC</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+:root {
+  --dark:#0d1117;--panel:#161b22;--card:#1c2330;--border:#30363d;
+  --accent:#2563eb;--a2:#3b82f6;--teal:#0ea5e9;--green:#22c55e;
+  --amber:#f59e0b;--red:#ef4444;--purple:#a855f7;--pink:#ec4899;
+  --t1:#f0f6fc;--t2:#8b949e;--t3:#484f58;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:var(--t1);overflow:hidden;height:100vh;width:100vw;}
+.deck{width:100%;height:100vh;position:relative;}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:40px 56px 74px;overflow:hidden;}
+.slide.active{display:flex;}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-shrink:0;}
+.brand{display:flex;align-items:center;gap:10px;}
+.blogo{width:30px;height:30px;background:linear-gradient(135deg,var(--accent),var(--teal));border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#fff;}
+.btxt{font-size:11.5px;color:var(--t2);font-weight:500;}
+.btxt span{color:var(--t1);font-weight:700;}
+.snum{font-size:10.5px;color:var(--t3);}
+.aline{height:2px;border-radius:2px;margin-bottom:14px;background:linear-gradient(90deg,var(--accent),var(--teal),transparent);flex-shrink:0;}
+.stitle{font-size:24px;font-weight:800;margin-bottom:3px;line-height:1.2;}
+.ssub{font-size:12px;color:var(--t2);margin-bottom:14px;font-weight:400;}
+.sbody{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* SECTION SLIDE */
+.sec-slide .sbody{justify-content:center;align-items:flex-start;gap:10px;}
+.secn{font-size:80px;font-weight:900;line-height:1;color:var(--border);letter-spacing:-5px;}
+.sect{font-size:34px;font-weight:800;line-height:1.2;}
+.secd{font-size:13.5px;color:var(--t2);max-width:500px;line-height:1.65;}
+
+/* TITLE SLIDE */
+.tmain{font-size:48px;font-weight:900;line-height:1.05;background:linear-gradient(135deg,#f0f6fc 0%,var(--teal) 60%,var(--a2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.tsub{font-size:16px;font-weight:400;color:var(--t2);max-width:540px;line-height:1.6;}
+.tdiv{width:52px;height:3px;background:linear-gradient(90deg,var(--accent),var(--teal));border-radius:2px;}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--a2);}
+
+/* TAGS */
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
+.tag{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:600;border:1px solid;}
+.tb{background:rgba(37,99,235,.15);border-color:rgba(37,99,235,.4);color:var(--a2);}
+.tt{background:rgba(14,165,233,.15);border-color:rgba(14,165,233,.4);color:var(--teal);}
+.tg{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.4);color:var(--green);}
+.ta{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.4);color:var(--amber);}
+.tp{background:rgba(168,85,247,.15);border-color:rgba(168,85,247,.4);color:var(--purple);}
+.tr{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.4);color:var(--red);}
+.tpk{background:rgba(236,72,153,.15);border-color:rgba(236,72,153,.4);color:var(--pink);}
+
+/* CARDS */
+.cards{display:grid;gap:11px;flex:1;}
+.c2{grid-template-columns:1fr 1fr;}
+.c3{grid-template-columns:1fr 1fr 1fr;}
+.c4{grid-template-columns:1fr 1fr 1fr 1fr;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:15px;display:flex;flex-direction:column;gap:7px;}
+.cico{font-size:20px;}
+.ctit{font-size:12px;font-weight:700;}
+.cbod{font-size:11px;color:var(--t2);line-height:1.55;flex:1;}
+
+/* TWO COL */
+.tcol{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;}
+.cbox{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:16px;display:flex;flex-direction:column;gap:8px;}
+.ctitle{font-size:12px;font-weight:700;color:var(--t1);}
+
+/* BULLETS */
+.bl{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.bl li{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.55;color:var(--t2);}
+.bl li .dot{width:6px;height:6px;border-radius:50%;background:var(--a2);flex-shrink:0;margin-top:5px;}
+.bl li strong{color:var(--t1);}
+
+/* BOXES */
+.ibox{background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.25);border-left:3px solid var(--a2);border-radius:8px;padding:10px 13px;font-size:11.5px;color:var(--t2);line-height:1.6;}
+.ibox strong{color:var(--t1);}
+.wbox{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-left:3px solid var(--amber);border-radius:8px;padding:10px 13px;font-size:11.5px;color:var(--t2);line-height:1.6;}
+.wbox strong{color:var(--t1);}
+.gbox{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);border-left:3px solid var(--green);border-radius:8px;padding:10px 13px;font-size:11.5px;color:var(--t2);line-height:1.6;}
+.gbox strong{color:var(--t1);}
+.rbox{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-left:3px solid var(--red);border-radius:8px;padding:10px 13px;font-size:11.5px;color:var(--t2);line-height:1.6;}
+.rbox strong{color:var(--t1);}
+
+/* QUOTE */
+.quote{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px;text-align:center;display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
+.qt{font-size:17px;font-weight:700;color:var(--t1);line-height:1.4;}
+.qa{font-size:10.5px;color:var(--t3);}
+
+/* TABLE */
+.ft{width:100%;border-collapse:collapse;font-size:11.5px;}
+.ft th{text-align:left;padding:8px 11px;background:var(--panel);color:var(--t2);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid var(--border);}
+.ft td{padding:8px 11px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top;}
+.ft td:first-child{color:var(--t1);font-weight:600;}
+.ft tr:last-child td{border-bottom:none;}
+.ft tr:hover td{background:rgba(255,255,255,.02);}
+
+/* CODE */
+.code{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:13px 15px;font-family:'Courier New',monospace;font-size:10.5px;line-height:1.7;color:#79c0ff;overflow:auto;flex:1;}
+.cg{color:var(--t3);}.cgreen{color:var(--green);}.camb{color:var(--amber);}.cred{color:var(--red);}.cpurp{color:var(--purple);}.cteal{color:var(--teal);}
+
+/* METRICS */
+.mrow{display:flex;gap:11px;flex-shrink:0;}
+.met{flex:1;background:var(--card);border:1px solid var(--border);border-radius:11px;padding:14px;text-align:center;}
+.mval{font-size:30px;font-weight:800;}
+.mlbl{font-size:10px;color:var(--t2);margin-top:3px;}
+
+/* PIPELINE */
+.pipe-wrap{display:flex;align-items:stretch;gap:5px;flex:1;}
+.pipe{flex:1;background:var(--card);border:1px solid var(--border);border-radius:11px;padding:13px 10px;display:flex;flex-direction:column;gap:5px;position:relative;}
+.parr{position:absolute;right:-9px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--a2);z-index:2;font-weight:700;}
+.pnum{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--a2);}
+.ptit{font-size:11px;font-weight:700;}
+.pbod{font-size:10px;color:var(--t2);line-height:1.5;flex:1;}
+.pgate{font-size:9px;font-weight:600;padding:3px 7px;border-radius:5px;background:rgba(37,99,235,.15);color:var(--a2);border:1px solid rgba(37,99,235,.3);margin-top:auto;}
+
+/* PHASE */
+.phase{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:9px;background:var(--card);border:1px solid var(--border);margin-bottom:7px;}
+.phn{width:26px;height:26px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.phi{flex:1;}
+.pht{font-size:11.5px;font-weight:700;}
+.phd{font-size:10.5px;color:var(--t2);margin-top:2px;}
+.pho{font-size:9.5px;font-weight:600;padding:3px 8px;border-radius:5px;background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.3);white-space:nowrap;}
+
+/* CHECKLIST */
+.chk{display:flex;flex-direction:column;gap:5px;}
+.chi{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;background:var(--card);border:1px solid var(--border);border-radius:7px;font-size:11px;}
+.chico{font-size:12px;flex-shrink:0;margin-top:1px;}
+.chtxt{color:var(--t2);line-height:1.5;}
+.chtxt strong{color:var(--t1);}
+
+/* RESPONSIBILITY MAP */
+.rmap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;flex:1;}
+.rmap-col{border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;}
+.rmap-head{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.rmap-badge{font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:20px;}
+.rmap-item{display:flex;align-items:flex-start;gap:7px;font-size:11px;color:var(--t2);line-height:1.5;}
+.rmap-item .dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.rmap-item strong{color:var(--t1);}
+.rmap-div{height:1px;background:var(--border);margin:2px 0;}
+
+/* LAYER STRIP */
+.layer-strip{display:flex;flex-direction:column;gap:7px;flex:1;}
+.ls-row{display:flex;align-items:stretch;border-radius:10px;overflow:hidden;border:1px solid var(--border);}
+.ls-layer{padding:12px 16px;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:190px;}
+.ls-name{font-size:12px;font-weight:800;}
+.ls-desc{font-size:10px;color:var(--t2);}
+.ls-owns{flex:1;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px;border-left:1px solid var(--border);}
+.ls-owns-title{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--t3);margin-bottom:2px;}
+.ls-pills{display:flex;flex-wrap:wrap;gap:5px;}
+.ls-pill{font-size:10px;font-weight:600;padding:2px 9px;border-radius:20px;border:1px solid;}
+.ls-note{padding:12px 14px;display:flex;align-items:center;min-width:175px;border-left:1px solid var(--border);}
+
+/* COVERAGE */
+.covgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;}
+.covc{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:6px;}
+.covb{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:5px;font-size:10px;font-weight:700;}
+
+/* TRACKER — progress view */
+.tracker{display:flex;flex-direction:column;gap:7px;flex:1;}
+.track-row{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:10px;background:var(--card);border:1px solid var(--border);}
+.track-icon{font-size:18px;flex-shrink:0;width:26px;text-align:center;}
+.track-info{flex:1;}
+.track-title{font-size:12.5px;font-weight:700;}
+.track-desc{font-size:10.5px;color:var(--t2);margin-top:2px;line-height:1.4;}
+.track-note{font-size:10px;color:var(--t3);margin-top:3px;font-style:italic;}
+.track-status{display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:130px;justify-content:flex-end;}
+.sdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.slbl{font-size:10.5px;font-weight:700;}
+.track-bar-wrap{height:2px;background:var(--border);border-radius:2px;margin-top:5px;overflow:hidden;}
+.track-bar{height:100%;border-radius:2px;}
+
+/* DOR */
+.dor-table{width:100%;border-collapse:collapse;font-size:11px;flex:1;}
+.dor-table th{text-align:left;padding:7px 10px;background:var(--panel);color:var(--t2);font-weight:600;font-size:9.5px;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid var(--border);}
+.dor-table td{padding:7px 10px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:top;line-height:1.45;}
+.dor-table td:first-child{color:var(--t1);font-weight:700;white-space:nowrap;}
+.dor-table tr:last-child td{border-bottom:none;}
+.dor-table tr:hover td{background:rgba(255,255,255,.02);}
+.req-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-size:9.5px;font-weight:700;}
+
+/* OPEN ITEMS */
+.open-item{display:flex;align-items:flex-start;gap:12px;padding:10px 14px;border-radius:9px;background:var(--card);border:1px solid var(--border);margin-bottom:7px;}
+.oi-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;flex-shrink:0;background:rgba(245,158,11,.15);color:var(--amber);border:1px solid rgba(245,158,11,.3);}
+.oi-info{flex:1;}
+.oi-title{font-size:12px;font-weight:700;}
+.oi-desc{font-size:10.5px;color:var(--t2);margin-top:2px;line-height:1.45;}
+.oi-owner{font-size:10px;font-weight:600;padding:2px 8px;border-radius:5px;background:rgba(14,165,233,.12);color:var(--teal);border:1px solid rgba(14,165,233,.3);white-space:nowrap;}
+
+/* MID-FLIGHT */
+.mf-banner{background:linear-gradient(135deg,rgba(37,99,235,.08),rgba(14,165,233,.08));border:1px solid rgba(14,165,233,.25);border-radius:12px;padding:14px 18px;flex-shrink:0;margin-bottom:12px;}
+.mf-title{font-size:16px;font-weight:800;color:var(--teal);}
+.mf-sub{font-size:11.5px;color:var(--t2);margin-top:4px;line-height:1.5;}
+
+/* NAV */
+.nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:40px;padding:6px 15px;z-index:100;}
+.nbtn{background:none;border:none;color:var(--t2);cursor:pointer;font-size:14px;padding:3px 7px;border-radius:5px;transition:all .15s;display:flex;align-items:center;}
+.nbtn:hover{background:var(--border);color:var(--t1);}
+.nbtn:disabled{opacity:.3;cursor:default;}
+.ndots{display:flex;gap:4px;align-items:center;}
+.ndot{width:4px;height:4px;border-radius:50%;background:var(--border);cursor:pointer;transition:all .2s;}
+.ndot.active{background:var(--a2);width:12px;border-radius:3px;}
+.kh{position:fixed;bottom:18px;right:24px;font-size:10px;color:var(--t3);}
+.kh kbd{background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:1px 4px;font-size:9px;}
+.prog{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--teal));transition:width .3s ease;z-index:200;}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<div class="deck" id="deck">
+
+<!-- ══ S1: TITLE ══ -->
+<div class="slide active" data-label="Title">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody" style="justify-content:center;align-items:flex-start;gap:14px;">
+    <div class="eyebrow">Quality Engineering Framework</div>
+    <div class="tdiv"></div>
+    <div class="tmain">AI-Augmented<br/>QA Framework</div>
+    <div class="tsub">A structured, AI-native quality pipeline — built for teams where development moves fast and quality needs to keep pace.</div>
+    <div class="tags">
+      <span class="tag tb">Quality Pipeline</span><span class="tag tt">Test Architecture</span>
+      <span class="tag tg">Playwright</span><span class="tag ta">Azure DevOps</span>
+      <span class="tag tp">MCP + Claude</span><span class="tag tr">AI Bug Logging</span><span class="tag tpk">4-State Coverage</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S2: THE CASE FOR QA ══ -->
+<div class="slide" data-label="The Case for QA">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">The Case for QA — In Plain Terms</div>
+    <div class="ssub">What QA has already delivered, and what formalising it makes possible</div>
+    <div class="aline"></div>
+    <div class="cards c2" style="margin-bottom:12px;">
+      <div class="card" style="border-color:rgba(34,197,94,.3);">
+        <div class="cico">✅</div>
+        <div class="ctit" style="color:var(--green);">What QA has already delivered</div>
+        <div class="cbod">
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;">
+            <li>• Automation suites running on real projects across different delivery contexts</li>
+            <li>• Integration harnesses proven where backend complexity genuinely required them</li>
+            <li>• AI-assisted bug logging is live and already reducing manual effort — currently being refined</li>
+            <li>• MCP integration demonstrates QA can work directly against delivery artefacts in Azure DevOps</li>
+                      </ul>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(37,99,235,.3);">
+        <div class="cico">🧭</div>
+        <div class="ctit" style="color:var(--a2);">What this framework formalises</div>
+        <div class="cbod">
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;">
+            <li>• A repeatable QA entry point from wiki pages and tickets</li>
+            <li>• A Definition of Ready gate that improves the quality of AI-generated output</li>
+            <li>• A common coverage language — Covered, Partial, Pending, Out of Scope</li>
+                        <li>• A clearer path from requirement → PR review → bug logging → release confidence</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="ibox" style="margin-bottom:12px;">
+      <strong>This framework does not replace manual testing.</strong> It reduces repetitive work that adds the least value, so QA can spend more time on risk, edge cases, exploratory thinking, and the end-user experience.
+    </div>
+    <div class="ibox" style="margin-bottom:12px;"><strong>This framework focuses first on functional quality gates and automation.</strong> It is intentionally structured so it can expand over time into broader quality domains such as performance, load, accessibility, and reliability where those become necessary.</div><div class="quote">
+      <div class="qt">"This framework turns what QA has already been proving in practice into a repeatable operating model."</div>
+      <div class="qa">From isolated capability to consistent delivery</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S3: WHY THIS FRAMEWORK ══ -->
+<div class="slide" data-label="Why This Framework">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">Why This Framework — The Context</div>
+    <div class="ssub">Built in the gaps. Now ready to be built with intention.</div>
+    <div class="aline"></div>
+    <div class="cards c3" style="margin-bottom:13px;">
+      <div class="card">
+        <div class="cico">⚡</div><div class="ctit">AI has changed development velocity</div>
+        <div class="cbod">More features are being delivered more frequently. QA needs a way to keep pace without relying on manual effort alone.</div>
+      </div>
+      <div class="card">
+        <div class="cico">📄</div><div class="ctit">Requirements are being generated faster</div>
+        <div class="cbod">The path from requirement to test case needs to be efficient, structured, and repeatable — or QA becomes the bottleneck it was never meant to be.</div>
+      </div>
+      <div class="card">
+        <div class="cico">🔁</div><div class="ctit">Quality gates need to fit the current workflow</div>
+        <div class="cbod">This framework uses the delivery artefacts that already exist — wiki pages, tickets, PRs — and adds QA structure around them.</div>
+      </div>
+    </div>
+    <div class="gbox"><strong>The research is complete. The tooling is proven. The framework is defined.</strong> What comes next requires intentional investment — not overtime, not fitting it between releases. Time allocated with purpose, applied to the workflow that already exists.</div>
+  </div>
+</div>
+
+<!-- ══ S4: WHO DOES WHAT ══ -->
+<div class="slide" data-label="Who Does What">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">Roles &amp; Responsibilities — Defined</div>
+    <div class="ssub">Clarity on ownership prevents the most common quality gaps — work absorbed by the wrong role, or not absorbed at all</div>
+    <div class="aline"></div>
+    <div class="rmap">
+      <div class="rmap-col" style="background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.25);">
+        <div class="rmap-head" style="color:var(--green);">✅ QA Owns<div class="rmap-badge" style="background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.3);">Full responsibility</div></div>
+        <div class="rmap-div"></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--green)"></div><div><strong>Functional automation strategy</strong> — recognising when E2E, Integration, or smoke coverage is needed and what good looks like</div></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--green)"></div><div><strong>Test case design</strong> — happy path, edge cases, negative scenarios</div></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--green)"></div><div><strong>Coverage map</strong> — honest tracking across all four states</div></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--green)"></div><div><strong>Bug logging &amp; triage</strong> — AI-assisted, linked to TCs and requirements</div></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--green)"></div><div><strong>Release gate sign-off</strong> — QA confidence report before any deploy</div></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--green)"></div><div><strong>Suite health</strong> — anti-flake rules, stability, speed tiering</div></div>
+      </div>
+      <div class="rmap-col" style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.25);">
+        <div class="rmap-head" style="color:var(--amber);">🤝 QA Influences<div class="rmap-badge" style="background:rgba(245,158,11,.15);color:var(--amber);border:1px solid rgba(245,158,11,.3);">Collaborative</div></div>
+        <div class="rmap-div"></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--amber)"></div><div><strong>PR reviews</strong> — QA reviews changes against requirements and approved TCs</div></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--amber)"></div><div><strong>Requirement quality</strong> — flags untestable or ambiguous requirements to BA before sprint pull</div></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--amber)"></div><div><strong>Acceptance criteria</strong> — validates AC is specific enough to generate meaningful tests</div></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--amber)"></div><div><strong>Unit test coverage</strong> — asks Dev "is this logic unit tested?" during PR review — does not write them</div></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--amber)"></div><div><strong>Testability of code</strong> — advocates for <code>data-testid</code> hooks and stable locators at PR review</div></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--amber)"></div><div><strong>Definition of Done</strong> — QA input on what "done" means from a quality perspective</div></div>
+      </div>
+      <div class="rmap-col" style="background:rgba(168,85,247,.06);border:1px solid rgba(168,85,247,.25);">
+        <div class="rmap-head" style="color:var(--purple);">🧑‍💻 Dev Owns<div class="rmap-badge" style="background:rgba(168,85,247,.15);color:var(--purple);border:1px solid rgba(168,85,247,.3);">Dev responsibility</div></div>
+        <div class="rmap-div"></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--purple)"></div><div><strong>Unit tests</strong> — pure logic, in-process. Dev writes and owns these. QA does not.</div></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--purple)"></div><div><strong>Code quality &amp; linting</strong> — ESLint, pre-commit hooks, CI gate on their own code</div></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--purple)"></div><div><strong>Testability hooks</strong> — <code>data-testid</code> attributes, admin APIs, stable selectors</div></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--purple)"></div><div><strong>PR self-review</strong> — Dev checks their own work against TCs before raising PR</div></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--purple)"></div><div><strong>Bug fixes</strong> — resolves bugs logged by QA, linked back to failing TCs</div></div>
+        <div class="rmap-item"><div class="dot" style="background:var(--purple)"></div><div><strong>Emulator &amp; stub setup</strong> — configures local infrastructure QA tests run against</div></div>
+      </div>
+    </div>
+    <div class="ibox" style="margin-top:11px;flex-shrink:0;">💡 <strong>Clarity on ownership is not about process change — it is about quality accountability.</strong> When responsibilities are undefined, they are absorbed inconsistently by other roles. This map makes the boundaries explicit so everyone knows what they are responsible for. Where Integration or E2E coverage is needed, this framework describes the best way to approach it — ownership and implementation may still vary by team.</div>
+  </div>
+</div>
+
+<!-- ══ S5: WHAT'S LIVE VS NEXT — TRACKER ══ -->
+<div class="slide" data-label="What's Live vs Next">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">Where We Are — What's Live, What's Next</div>
+    <div class="ssub">An honest view of the pipeline — proven on real projects, with a clear path forward</div>
+    <div class="aline"></div>
+    <div class="tracker">
+      <div class="track-row" style="border-color:rgba(34,197,94,.3);">
+        <div class="track-icon">✅</div>
+        <div class="track-info">
+          <div class="track-title">MCP → Azure DevOps Integration</div>
+          <div class="track-desc">Claude reads and writes work items, PRs, and test results via Model Context Protocol in real time</div>
+          <div class="track-bar-wrap"><div class="track-bar" style="width:100%;background:var(--green);"></div></div>
+        </div>
+        <div class="track-status"><div class="sdot" style="background:var(--green);"></div><div class="slbl" style="color:var(--green);">Live</div></div>
+      </div>
+      <div class="track-row" style="border-color:rgba(34,197,94,.3);">
+        <div class="track-icon">✅</div>
+        <div class="track-info">
+          <div class="track-title">Playwright + Claude Code Automation Suite</div>
+          <div class="track-desc">TypeScript E2E suite — Page Object Model, fixtures, auth reuse, cross-browser coverage. Works alongside MCP integration.</div>
+          <div class="track-bar-wrap"><div class="track-bar" style="width:100%;background:var(--green);"></div></div>
+        </div>
+        <div class="track-status"><div class="sdot" style="background:var(--green);"></div><div class="slbl" style="color:var(--green);">Live</div></div>
+      </div>
+      <div class="track-row" style="border-color:rgba(34,197,94,.3);">
+        <div class="track-icon">✅</div>
+        <div class="track-info">
+          <div class="track-title">Integration Test Harness</div>
+          <div class="track-desc">Real services, emulated infrastructure, profile-driven fixture design. Proven on complex event-driven systems.</div>
+          <div class="track-bar-wrap"><div class="track-bar" style="width:100%;background:var(--green);"></div></div>
+        </div>
+        <div class="track-status"><div class="sdot" style="background:var(--green);"></div><div class="slbl" style="color:var(--green);">Live</div></div>
+      </div>
+      <div class="track-row" style="border-color:rgba(245,158,11,.3);">
+        <div class="track-icon">🔧</div>
+        <div class="track-info">
+          <div class="track-title">AI-Assisted Bug Logging</div>
+          <div class="track-desc">Playwright failures → Claude analysis → structured Azure DevOps bug with screenshot and repro steps</div>
+          <div class="track-note">Live and running — structure, field mapping, and output quality being finalised</div>
+          <div class="track-bar-wrap"><div class="track-bar" style="width:70%;background:var(--amber);"></div></div>
+        </div>
+        <div class="track-status"><div class="sdot" style="background:var(--amber);"></div><div class="slbl" style="color:var(--amber);">Live — Refining</div></div>
+      </div>
+      <div class="track-row">
+        <div class="track-icon">📋</div>
+        <div class="track-info">
+          <div class="track-title">PR Webhook → Claude Diff Review + TC Comparison</div>
+          <div class="track-desc">Automated QA gate on every PR — Claude compares code changes against requirements and approved TCs</div>
+          <div class="track-bar-wrap"><div class="track-bar" style="width:0%;background:var(--a2);"></div></div>
+        </div>
+        <div class="track-status"><div class="sdot" style="background:var(--a2);"></div><div class="slbl" style="color:var(--a2);">Planned</div></div>
+      </div>
+      <div class="track-row">
+        <div class="track-icon">📋</div>
+        <div class="track-info">
+          <div class="track-title">AI TC Generation from Work Items</div>
+          <div class="track-desc">QA agent reads wiki page or ticket → auto-generates test cases → QA reviews, applies layer decision tool, and approves</div>
+          <div class="track-bar-wrap"><div class="track-bar" style="width:0%;background:var(--a2);"></div></div>
+        </div>
+        <div class="track-status"><div class="sdot" style="background:var(--a2);"></div><div class="slbl" style="color:var(--a2);">Planned</div></div>
+      </div>
+      <div class="track-row">
+        <div class="track-icon">📋</div>
+        <div class="track-info">
+          <div class="track-title">Wiki → Requirements Pipeline + Release Gate</div>
+          <div class="track-desc">BA wiki pages feed structured work items via AI agent. Release gate generates QA confidence report for go/no-go decisions.</div>
+          <div class="track-bar-wrap"><div class="track-bar" style="width:0%;background:var(--a2);"></div></div>
+        </div>
+        <div class="track-status"><div class="sdot" style="background:var(--a2);"></div><div class="slbl" style="color:var(--a2);">Planned</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S6: THE PIPELINE ══ -->
+<div class="slide" data-label="The Pipeline">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">The Quality Pipeline — End to End</div>
+    <div class="ssub">Six stages from requirement to release — each with a clear handoff</div>
+    <div class="aline"></div>
+    <div class="pipe-wrap">
+      <div class="pipe"><div class="parr">›</div><div class="pnum">Stage 1</div><div class="ptit">Requirements Ingestion</div><div class="pbod">Wiki page or ticket becomes structured work item context.</div><div class="pgate">✅ AC structured</div></div>
+      <div class="pipe"><div class="parr">›</div><div class="pnum">Stage 2</div><div class="ptit">QA Intake &amp; TC Design</div><div class="pbod">AI generates test cases. QA reviews, assigns the right layer, and approves.</div><div class="pgate">✅ QA sign-off</div></div>
+      <div class="pipe"><div class="parr">›</div><div class="pnum">Stage 3</div><div class="ptit">Dev Builds</div><div class="pbod">Delivery continues as normal against the linked work item.</div><div class="pgate">✅ Build complete</div></div>
+      <div class="pipe"><div class="parr">›</div><div class="pnum">Stage 4</div><div class="ptit">QA PR Change Assessment</div><div class="pbod">A silent QA process compares PR artefacts against requirement context and expected coverage before full QA execution begins.</div><div class="pgate">✅ Early signal ready</div></div>
+      <div class="pipe"><div class="parr">›</div><div class="pnum">Stage 5</div><div class="ptit">Bug Detection</div><div class="pbod">Failures are analysed, structured, and logged with evidence.</div><div class="pgate">✅ Issue captured</div></div>
+      <div class="pipe"><div class="pnum">Stage 6</div><div class="ptit">Release Gate</div><div class="pbod">Release confidence is reported through coverage, pass rates, and open bugs.</div><div class="pgate">✅ Decision ready</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S7: DEFINITION OF READY ══ -->
+<div class="slide" data-label="Definition of Ready">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">Definition of Ready — The AI Pipeline Gate</div>
+    <div class="ssub">A requirement is QA-ready only when it meets this standard. The quality of AI-generated test cases is directly proportional to the quality of the input.</div>
+    <div class="aline"></div>
+    <div class="tcol">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <table class="dor-table">
+          <thead><tr><th>Field</th><th>Required</th><th>What AI needs it for</th></tr></thead>
+          <tbody>
+            <tr><td>Feature title</td><td><span class="req-badge" style="background:rgba(34,197,94,.15);color:var(--green);">Must have</span></td><td>Names the scope boundary — prevents over-generation</td></tr>
+            <tr><td>Where — page, URL, platform</td><td><span class="req-badge" style="background:rgba(34,197,94,.15);color:var(--green);">Must have</span></td><td>AI cannot infer route or platform from a title alone</td></tr>
+            <tr><td>Relevant linked context</td><td><span class="req-badge" style="background:rgba(34,197,94,.15);color:var(--green);">Must have</span></td><td>Gives QA and AI enough structured context to reason correctly without tribal knowledge</td></tr>
+            <tr><td>Acceptance criteria (Given/When/Then)</td><td><span class="req-badge" style="background:rgba(34,197,94,.15);color:var(--green);">Must have</span></td><td>This becomes the test cases directly</td></tr>
+            <tr><td>Out of scope</td><td><span class="req-badge" style="background:rgba(34,197,94,.15);color:var(--green);">Must have</span></td><td>Prevents AI generating tests for things not being built</td></tr>
+            <tr><td>Existing data behaviour</td><td><span class="req-badge" style="background:rgba(245,158,11,.15);color:var(--amber);">Should have</span></td><td>What happens to records already holding this field?</td></tr>
+            <tr><td>Negative paths &amp; edge cases</td><td><span class="req-badge" style="background:rgba(245,158,11,.15);color:var(--amber);">Should have</span></td><td>Cached links, partial sessions, role variants — without this, AI generates happy-path-only TCs</td></tr>
+            <tr><td>Design reference</td><td><span class="req-badge" style="background:rgba(245,158,11,.15);color:var(--amber);">Should have</span></td><td>Figma link or before/after screenshot for UI changes</td></tr>
+            <tr><td>Test data requirements</td><td><span class="req-badge" style="background:rgba(245,158,11,.15);color:var(--amber);">Should have</span></td><td>Account state, role, or seed data needed to exercise the change</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="ctitle">📌 The Gate Rule</div>
+        <div class="gbox" style="font-size:11.5px;"><strong>A ticket is AI-ready — and therefore QA-ready — when all Must Haves are present, or explicitly marked N/A with a reason.</strong> Acceptance criteria anchor test design; they do not replace QA's smart testing. If Must Haves are missing, the pipeline does not start.</div>
+        <div class="ctitle" style="margin-top:4px;">⚠️ Weak vs Ready — Real Example</div>
+        <div class="rbox" style="font-size:11px;"><strong>Weak:</strong> "Get Started — Remove the referral code field. Remove this code completely."<br/><br/>Fine for someone with full project context. Not sufficient to write test cases, update automation, or do a first-pass PR review.</div>
+        <div class="gbox" style="font-size:11px;"><strong>Ready:</strong> Specifies the exact page and route, confirms the layers touched, provides Given/When/Then AC, and calls out existing data behaviour plus at least one meaningful negative path.</div>
+              </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S8: TEST PYRAMID ══ -->
+<div class="slide" data-label="Test Pyramid">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">The Test Pyramid — Choosing the Right Coverage Layer</div>
+    <div class="ssub">This framework helps teams decide which coverage layer is most appropriate. Ownership and implementation may vary by team, but the decision logic should stay consistent.</div>
+    <div class="aline"></div>
+    <div class="layer-strip">
+      <div class="ls-row" style="border-color:rgba(239,68,68,.35);">
+        <div class="ls-layer" style="background:rgba(239,68,68,.12);">
+          <div class="ls-name" style="color:var(--red);">🌐 E2E / Automation</div>
+          <div class="ls-desc">Real browser · Playwright</div>
+          <span class="tag tr" style="font-size:9px;margin-top:4px;align-self:flex-start;">QA Owns ✅</span>
+        </div>
+        <div class="ls-owns">
+          <div class="ls-owns-title">Use this approach when…</div>
+          <div class="ls-pills">
+            <span class="ls-pill" style="background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:var(--red);">User-visible behaviour</span>
+            <span class="ls-pill" style="background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:var(--red);">Cross-page journeys</span>
+            <span class="ls-pill" style="background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:var(--red);">Rendering &amp; layout</span>
+            <span class="ls-pill" style="background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:var(--red);">Auth flows</span>
+          </div>
+        </div>
+        <div class="ls-note"><div class="wbox" style="font-size:10.5px;max-width:190px;">⚠️ <strong>Use this layer deliberately.</strong> It is high-value where end-user confidence depends on it, but should not carry checks better proven elsewhere.</div></div>
+      </div>
+      <div class="ls-row" style="border-color:rgba(245,158,11,.35);">
+        <div class="ls-layer" style="background:rgba(245,158,11,.12);">
+          <div class="ls-name" style="color:var(--amber);">🔗 Integration</div>
+          <div class="ls-desc">Real services + emulated infra</div>
+          <span class="tag ta" style="font-size:9px;margin-top:4px;align-self:flex-start;">QA Owns ✅</span>
+        </div>
+        <div class="ls-owns">
+          <div class="ls-owns-title">Use this approach when…</div>
+          <div class="ls-pills">
+            <span class="ls-pill" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);color:var(--amber);">API behaviour &amp; contracts</span>
+            <span class="ls-pill" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);color:var(--amber);">DB writes &amp; persistence</span>
+            <span class="ls-pill" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);color:var(--amber);">Event / message flows</span>
+            <span class="ls-pill" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);color:var(--amber);">Cross-service seams</span>
+          </div>
+        </div>
+        <div class="ls-note"><div class="gbox" style="font-size:10.5px;max-width:190px;">✅ <strong>The workhorse.</strong> Use this where seams, contracts, and persistence need proving without the browser.</div></div>
+      </div>
+      <div class="ls-row" style="border-color:rgba(168,85,247,.35);">
+        <div class="ls-layer" style="background:rgba(168,85,247,.12);">
+          <div class="ls-name" style="color:var(--purple);">⚙️ Unit</div>
+          <div class="ls-desc">Pure logic · No I/O</div>
+          <span class="tag tp" style="font-size:9px;margin-top:4px;align-self:flex-start;">Dev Owns 🧑‍💻</span>
+        </div>
+        <div class="ls-owns">
+          <div class="ls-owns-title">QA's role here…</div>
+          <div class="ls-pills">
+            <span class="ls-pill" style="background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.3);color:var(--purple);">Ask Dev: "is this logic unit tested?"</span>
+            <span class="ls-pill" style="background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.3);color:var(--purple);">Flag during PR review</span>
+          </div>
+        </div>
+        <div class="ls-note"><div class="ibox" style="font-size:10.5px;max-width:190px;">💡 <strong>QA does not write these.</strong> QA asks about them — and that is a valid, informed engineering conversation.</div></div>
+      </div>
+    </div>
+    <div class="gbox" style="margin-top:9px;flex-shrink:0;text-align:center;font-size:12px;"><strong>"Default to the lowest layer that can honestly prove the behaviour."</strong> Move upward only when the lower layer cannot observe or prove it.</div>
+  </div>
+</div>
+
+<!-- ══ S9: 4-STATE COVERAGE ══ -->
+<div class="slide" data-label="Coverage Taxonomy">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">4-State Coverage Taxonomy</div>
+    <div class="ssub">A more honest way to report coverage — separating what is tested, what is backlog, and what is an environmental constraint</div>
+    <div class="aline"></div>
+    <div class="covgrid" style="margin-bottom:11px;">
+      <div class="covc" style="border-color:rgba(34,197,94,.3);"><div class="covb" style="background:rgba(34,197,94,.15);color:var(--green);">✅ Covered</div><div style="font-size:11.5px;color:var(--t2);line-height:1.55;">Automated and passing. Linked to a work item. The test exists, runs deterministically, and proves the behaviour.</div></div>
+      <div class="covc" style="border-color:rgba(14,165,233,.3);"><div class="covb" style="background:rgba(14,165,233,.15);color:var(--teal);">🟡 Partial</div><div style="font-size:11.5px;color:var(--t2);line-height:1.55;">Some aspects automated, known gaps remain. Explicitly documented — not silently incomplete. Gap is tracked as backlog.</div></div>
+      <div class="covc" style="border-color:rgba(245,158,11,.3);"><div class="covb" style="background:rgba(245,158,11,.15);color:var(--amber);">⬜ Pending</div><div style="font-size:11.5px;color:var(--t2);line-height:1.55;"><strong style="color:var(--t1);">Real backlog.</strong> QA can write this test in the current environment — it has not been written yet. Schedulable, fundable work.</div></div>
+      <div class="covc" style="border-color:rgba(239,68,68,.3);"><div class="covb" style="background:rgba(239,68,68,.15);color:var(--red);">⛔ Out of Scope</div><div style="font-size:11.5px;color:var(--t2);line-height:1.55;"><strong style="color:var(--t1);">Environmental constraint.</strong> Cannot run here — VPN, hardware, real third party. Not backlog. Requires justification.</div></div>
+    </div>
+    <div class="tcol" style="flex:0 0 auto;gap:11px;">
+      <div class="wbox">⚠️ <strong>The critical distinction:</strong> Pending is work QA can schedule and deliver. Out of Scope is a constraint that requires a different solution or explicit acceptance. Conflating the two produces coverage metrics that mislead planning decisions.</div>
+      <div class="gbox">✅ <strong>Coverage % is calculated against the addressable surface only:</strong> Covered + Partial + Pending. Out of Scope is reported separately — never absorbed into the denominator to inflate the number.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S10: MID-FLIGHT ══ -->
+<div class="slide" data-label="Joining Mid-Flight">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="mf-banner">
+      <div class="mf-title">🛬 Joining a Project Already in Motion</div>
+      <div class="mf-sub">When QA joins after delivery is already in motion, the first task is not testing — it is orientation. This framework makes that orientation structured, visible, and faster to execute.</div>
+    </div>
+    <div class="tcol">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="ctitle">🗺️ QA Fast-Track Checklist</div>
+        <div class="chk">
+          <div class="chi"><div class="chico">1️⃣</div><div class="chtxt"><strong>Map what exists</strong> — inventory requirements, existing tests, and known bugs. Do not assume. Verify.</div></div>
+          <div class="chi"><div class="chico">2️⃣</div><div class="chtxt"><strong>Classify trust boundaries</strong> — Real / Emulated / Stubbed. Even on an existing project, this takes an hour and saves weeks.</div></div>
+          <div class="chi"><div class="chico">3️⃣</div><div class="chtxt"><strong>Build a 4-state coverage map immediately</strong> — make the gaps visible before making any promises about coverage.</div></div>
+          <div class="chi"><div class="chico">4️⃣</div><div class="chtxt"><strong>Stand up the scaffold first</strong> — harness, page objects, builders. Do not write tests into a void.</div></div>
+          <div class="chi"><div class="chico">5️⃣</div><div class="chtxt"><strong>Prove one thin slice end-to-end</strong> — get one journey green before scaling. Validate the harness before trusting it.</div></div>
+          <div class="chi"><div class="chico">6️⃣</div><div class="chtxt"><strong>Scale by themes</strong> — prove a pattern once, replicate across the surface. Systematic over exhaustive.</div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div class="ctitle">💬 What Each Role Can Do to Help</div>
+        <div class="cards c2" style="gap:8px;flex:1;">
+          <div class="card" style="border-color:rgba(245,158,11,.3);"><div class="ctit" style="color:var(--amber);">Leadership</div><div class="cbod" style="font-size:10.5px;">Protect time for QA to work through this checklist properly. This is the cost of late QA involvement becoming visible.</div></div>
+          <div class="card" style="border-color:rgba(14,165,233,.3);"><div class="ctit" style="color:var(--teal);">Dev</div><div class="cbod" style="font-size:10.5px;">Answer QA's questions promptly. Faster understanding means faster quality coverage.</div></div>
+          <div class="card" style="border-color:rgba(236,72,153,.3);"><div class="ctit" style="color:var(--pink);">BA / EL</div><div class="cbod" style="font-size:10.5px;">Point QA to existing requirements. If they are not documented, that becomes the first risk to resolve.</div></div>
+          <div class="card" style="border-color:rgba(34,197,94,.3);"><div class="ctit" style="color:var(--green);">QA</div><div class="cbod" style="font-size:10.5px;">Use the checklist, the tools, and the coverage map to make progress visible and defensible.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S11: ITEMS TO IRON OUT ══ -->
+<div class="slide" data-label="Open Items">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">Items to Resolve — Open Questions</div>
+    <div class="ssub">These are the decisions that need team alignment before the pipeline can be fully implemented. They are not blockers to starting — they are conversations to have.</div>
+    <div class="aline"></div>
+    <div style="flex:1;overflow:auto;">
+      <div class="open-item"><div class="oi-num">1</div><div class="oi-info"><div class="oi-title">Authoritative location for requirements</div><div class="oi-desc">Should acceptance criteria and scope live in the Azure DevOps ticket body, a linked wiki page, or a structured custom field? This determines how the MCP tools pull context and directly affects AI output quality.</div></div><div class="oi-owner">BA + Dev Lead</div></div>
+      <div class="open-item"><div class="oi-num">2</div><div class="oi-info"><div class="oi-title">DOR field ownership</div><div class="oi-desc">Which fields are owned by BA, which by Dev Lead, which by QA? For example — test data requirements are arguably a QA-owned field even at intake. This needs to be agreed before the gate can be enforced.</div></div><div class="oi-owner">All roles</div></div>
+      <div class="open-item"><div class="oi-num">3</div><div class="oi-info"><div class="oi-title">DOR gate enforcement — soft or hard</div><div class="oi-desc">Soft: a refinement-meeting checklist that relies on team discipline. Hard: a board column rule or automation block that prevents sprint pull without the required fields. Hard is recommended — soft gates degrade over time.</div></div><div class="oi-owner">Team Leads</div></div>
+      <div class="open-item"><div class="oi-num">4</div><div class="oi-info"><div class="oi-title">Coverage map maintenance</div><div class="oi-desc">Who updates coverage state when PRs land? Ideally this is automated — PR merge triggers a state update from Pending to Covered. If manual, dedicated QA time must be budgeted for it or the map becomes stale and untrustworthy.</div></div><div class="oi-owner">QA + Dev</div></div>
+      <div class="open-item"><div class="oi-num">5</div><div class="oi-info"><div class="oi-title">Ticket carve-outs</div><div class="oi-desc">Does the DOR apply to all ticket types — including spikes, tech debt, and dependency bumps? Or are there ticket types where a lighter standard applies? This needs to be defined to prevent the DOR being bypassed via ticket type.</div></div><div class="oi-owner">Team Leads</div></div>
+      <div class="open-item"><div class="oi-num">6</div><div class="oi-info"><div class="oi-title">Bundled PRs policy</div><div class="oi-desc">When multiple tickets are bundled into a single PR, the automated QA review must know which TCs to compare against. A clear policy on when bundling is acceptable — and how it is flagged — is needed for the PR gate to work reliably.</div></div><div class="oi-owner">Dev Lead + QA</div></div>
+    </div>
+    <div class="ibox" style="margin-top:10px;flex-shrink:0;">
+      <strong>Project-specific questions</strong> — such as mobile parity, integration depth, or exact emulator setup — are resolved per project during trust-boundary mapping and layer selection. They are not framework-level open questions.
+    </div>
+  </div>
+</div>
+
+<!-- ══ S12: ROLLOUT ══ -->
+<div class="slide" data-label="Rollout Plan">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">Rollout — Eight Phases</div>
+    <div class="ssub">Ownership and architecture decisions before tooling. Each phase builds on the last — prove before scaling.</div>
+    <div class="aline"></div>
+    <div style="flex:1;overflow:auto;">
+      <div class="phase"><div class="phn">1</div><div class="phi"><div class="pht">Clarify QA Ownership &amp; Map Trust Boundaries</div><div class="phd">Agree ownership boundaries and classify components as Real / Emulated / Stubbed.</div></div><div class="pho">Ownership clear</div></div>
+      <div class="phase"><div class="phn">2</div><div class="phi"><div class="pht">Build Coverage Map with 4-State Taxonomy</div><div class="phd">Enumerate known test cases, assign states, and link them to work items.</div></div><div class="pho">Coverage map live</div></div>
+      <div class="phase"><div class="phn">3</div><div class="phi"><div class="pht">Stand Up Profile-Driven Harness + Scaffold</div><div class="phd">Stand up the scaffold, readiness policy, builders, and one thin slice green.</div></div><div class="pho">Harness ready</div></div>
+      <div class="phase"><div class="phn">4</div><div class="phi"><div class="pht">Define Requirement Contract + MCP Integration</div><div class="phd">Agree the DOR and requirement contract. Establish the MCP backbone.</div></div><div class="pho">Pipeline backbone ready</div></div>
+      <div class="phase"><div class="phn">5</div><div class="phi"><div class="pht">PR Webhook → Playwright Run + Claude Diff Review</div><div class="phd">Automate PR review, diff checks, and speed-tiered suite execution.</div></div><div class="pho">QA gate on every PR</div></div>
+      <div class="phase"><div class="phn">6</div><div class="phi"><div class="pht">Finalise AI Bug Logging</div><div class="phd">Finalise structure, field mapping, and output quality for bug logging.</div></div><div class="pho">Bug logging production-ready</div></div>
+      <div class="phase"><div class="phn">7</div><div class="phi"><div class="pht">AI TC Generation + Theme-Based Scaling</div><div class="phd">Automate QA intake and scale coverage through reusable patterns.</div></div><div class="pho">QA intake automated</div></div>
+      <div class="phase"><div class="phn">8</div><div class="phi"><div class="pht">Release Gate + QA Confidence Report</div><div class="phd">Generate a release report using coverage, pass rates, and open bug status.</div></div><div class="pho">Full pipeline closed</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S13: CLOSING ══ -->
+<div class="slide" data-label="The Ask">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">The Ask — One Thing Per Role</div>
+    <div class="ssub">The framework is defined. The tooling is proven. The path is clear. What is needed now is the conditions to build it properly.</div>
+    <div class="aline"></div>
+    <div class="cards c4" style="margin-bottom:12px;">
+      <div class="card"><div class="cico">🏢</div><div class="ctit">Leadership</div><div class="cbod">Allocate protected time for QA to build this framework properly. Not overtime. Not between releases. Dedicated, intentional time — because the cost of not doing so is paid later, at a significantly higher rate.</div></div>
+      <div class="card"><div class="cico">🧑‍💻</div><div class="ctit">Dev</div><div class="cbod">Add <code>data-testid</code> hooks where possible. When raising a PR, the QA pipeline fires automatically — no extra steps required. The pipeline is there to protect releases, not to add friction.</div></div>
+      <div class="card"><div class="cico">📋</div><div class="ctit">BA / EL</div><div class="cbod">Write requirements that meet the Definition of Ready. Given / When / Then. Explicit scope. Explicit out of scope. The quality of the test cases downstream is a direct reflection of the quality of the requirements upstream.</div></div>
+      <div class="card"><div class="cico">🎯</div><div class="ctit">QA</div><div class="cbod">This framework is yours. The research is done. The tools are proven. The next step is building it with intention — using the wiki pages and tickets that already exist as the entry point, and letting the results speak for themselves.</div></div>
+    </div>
+    <div class="quote">
+      <div class="qt">"QA is most costly when it is least expected.<br/>It is most valuable when it is most involved."</div>
+      <div class="qa">The argument for QA at project inception — not project rescue</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S14: APPENDIX INTRO ══ -->
+<div class="slide" data-label="Appendix: QA Starter Kit">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody" style="justify-content:center;align-items:flex-start;gap:10px;">
+    <div class="secn">A1</div>
+    <div class="sect">Appendix — QA Starter Kit</div>
+    <div class="secd">These are transferable QA artefacts — practical templates and checklists that can be reused across projects. The template stays the same; the answers change per project.</div>
+    <span class="tag tb" style="margin-top:6px;align-self:flex-start;padding:6px 14px;font-size:12px;">Reusable · Transferable · Project-adaptable</span>
+  </div>
+</div>
+
+<!-- ══ S15: DAY-ONE CHECKLIST ══ -->
+<div class="slide" data-label="Starter Kit: Day-One Checklist">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">QA Starter Kit — Day-One Checklist</div>
+    <div class="ssub">A practical sequence for getting oriented quickly on any project — new or already in motion</div>
+    <div class="aline"></div>
+    <div class="tcol">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="ctitle">🚀 Day-One / Week-One Bootstrap</div>
+        <div class="chk">
+          <div class="chi"><div class="chico">1️⃣</div><div class="chtxt"><strong>Decide real / emulated / stubbed</strong> for every major component</div></div>
+          <div class="chi"><div class="chico">2️⃣</div><div class="chtxt"><strong>Create the scaffold</strong> — page objects, support layer, or fixtures/builders for integration</div></div>
+          <div class="chi"><div class="chico">3️⃣</div><div class="chtxt"><strong>Create a base readiness policy</strong> — page-specific <code>waitForReady()</code>, not ad hoc waits</div></div>
+          <div class="chi"><div class="chico">4️⃣</div><div class="chtxt"><strong>Add routes/constants</strong> — zero raw URLs in tests</div></div>
+          <div class="chi"><div class="chico">5️⃣</div><div class="chtxt"><strong>Add one builder</strong> for the primary entity under test</div></div>
+          <div class="chi"><div class="chico">6️⃣</div><div class="chtxt"><strong>Add isolation + cleanup</strong> fixture or helper</div></div>
+          <div class="chi"><div class="chico">7️⃣</div><div class="chtxt"><strong>Configure realistic timeouts and artefacts</strong> — screenshots, logs, projects/collections</div></div>
+          <div class="chi"><div class="chico">8️⃣</div><div class="chtxt"><strong>Wire speed tags</strong> — <code>fast</code> / <code>slow</code> or equivalent</div></div>
+          <div class="chi"><div class="chico">9️⃣</div><div class="chtxt"><strong>Get one thin slice green</strong> before scaling coverage</div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div class="ctitle">⚠️ Do Not Skip These</div>
+        <div class="chk">
+          <div class="chi"><div class="chico">✅</div><div class="chtxt"><strong>Page Object Model</strong> — tests do not talk to selectors directly</div></div>
+          <div class="chi"><div class="chico">✅</div><div class="chtxt"><strong>Configuration fixture</strong> — central place for environment/runtime setup</div></div>
+          <div class="chi"><div class="chico">✅</div><div class="chtxt"><strong>Secrets via Key Vault / env vars</strong> — never committed</div></div>
+          <div class="chi"><div class="chico">✅</div><div class="chtxt"><strong>Auth setup</strong> — login once, reuse session state</div></div>
+          <div class="chi"><div class="chico">✅</div><div class="chtxt"><strong>Arrange / Act / Assert</strong> — keep tests readable and consistent</div></div>
+          <div class="chi"><div class="chico">✅</div><div class="chtxt"><strong>Unique IDs / random data</strong> — prevent cross-test contamination</div></div>
+        </div>
+        <div class="gbox" style="font-size:11px;"><strong>Starter-kit heuristic:</strong> if a new test takes 1–3 lines of builder + one page-object call + one assertion, the scaffold is doing its job. If it takes 30 lines of setup, the support layer needs work.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S16: COVERAGE MAP TEMPLATE ══ -->
+<div class="slide" data-label="Starter Kit: Coverage Map">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">QA Starter Kit — Coverage Map Template</div>
+    <div class="ssub">A reusable way to track what is covered, what is pending, and what is not possible in the current environment</div>
+    <div class="aline"></div>
+    <div class="tcol">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="ctitle">🗺️ Coverage Map</div>
+        <table class="ft">
+          <thead><tr><th>Case ID</th><th>Area / Page</th><th>Behaviour</th><th>Layer</th><th>State</th><th>Owner</th><th>Work Item</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>TC-AUTH-001</td><td>Login</td><td>User can sign in with valid credentials</td><td>E2E</td><td style="color:var(--green);">Covered</td><td>QA</td><td>#1234</td><td>Desktop flow</td></tr>
+            <tr><td>TC-API-002</td><td>Account API</td><td>Profile update persists to DB</td><td>Integration</td><td style="color:var(--amber);">Pending</td><td>QA</td><td>#1235</td><td>Needs seed data</td></tr>
+            <tr><td>TC-SEC-003</td><td>Password reset</td><td>Expired token rejected</td><td>Integration</td><td style="color:var(--teal);">Partial</td><td>QA</td><td>#1236</td><td>Happy path covered</td></tr>
+            <tr><td>TC-PAY-004</td><td>Payment</td><td>Live provider callback</td><td>Smoke</td><td style="color:var(--red);">Out of Scope</td><td>QA</td><td>#1237</td><td>Real third party</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="ctitle">📊 Rollup</div>
+        <table class="ft">
+          <thead><tr><th>State</th><th>Count</th><th>%</th></tr></thead>
+          <tbody>
+            <tr><td>Covered</td><td>24</td><td>48%</td></tr>
+            <tr><td>Partial</td><td>8</td><td>16%</td></tr>
+            <tr><td>Pending</td><td>14</td><td>28%</td></tr>
+            <tr><td>Out of Scope</td><td>4</td><td>Reported separately</td></tr>
+          </tbody>
+        </table>
+        <div class="ctitle" style="margin-top:4px;">🧩 Themes Backlog</div>
+        <table class="ft">
+          <thead><tr><th>Theme</th><th>Pattern Proven Once On…</th><th>Layer</th><th># Pending</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Input hardening</td><td>Login form</td><td>E2E</td><td>6</td><td>In progress</td></tr>
+            <tr><td>Error / empty state</td><td>Dashboard</td><td>E2E</td><td>4</td><td>Pending</td></tr>
+            <tr><td>Contract freeze</td><td>Account API</td><td>Integration</td><td>3</td><td>Planned</td></tr>
+          </tbody>
+        </table>
+        <div class="ibox" style="font-size:11px;"><strong>Rule:</strong> Coverage % is computed against Covered + Partial + Pending. Out of Scope is shown separately so the backlog stays honest.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S17: DECISION LOG + TRUST BOUNDARIES ══ -->
+<div class="slide" data-label="Starter Kit: Decision Log">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">QA Starter Kit — Decision Log &amp; Trust Boundaries</div>
+    <div class="ssub">Two simple templates that prevent the two most common mistakes: testing at the wrong layer and testing the wrong thing</div>
+    <div class="aline"></div>
+    <div class="tcol">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="ctitle">🌳 Test Type Decision Log</div>
+        <table class="ft">
+          <thead><tr><th>Case ID</th><th>Behaviour</th><th>Layer Chosen</th><th>Why this layer / why not lower</th></tr></thead>
+          <tbody>
+            <tr><td>TC-AUTH-001</td><td>Login redirects correctly</td><td>E2E</td><td>Only honest proof is in browser session</td></tr>
+            <tr><td>TC-API-002</td><td>Profile update persists</td><td>Integration</td><td>Crosses API + DB seam; browser not required</td></tr>
+            <tr><td>TC-CALC-003</td><td>Interest rate calculation</td><td>Unit (Dev)</td><td>Pure logic, no I/O</td></tr>
+          </tbody>
+        </table>
+        <div class="gbox" style="font-size:11px;"><strong>Rule:</strong> Default to the lowest layer that can honestly prove the behaviour. The log exists so that choice is explicit, not accidental.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="ctitle">🔗 Trust Boundary Table</div>
+        <table class="ft">
+          <thead><tr><th>Component</th><th>Classification</th><th>Reason</th></tr></thead>
+          <tbody>
+            <tr><td>Web frontend</td><td>Real</td><td>Owned and shipped by the team</td></tr>
+            <tr><td>API service</td><td>Real</td><td>Owned and shipped by the team</td></tr>
+            <tr><td>Database</td><td>Emulated</td><td>Tested via local container / emulator</td></tr>
+            <tr><td>Email provider</td><td>Stubbed</td><td>External third party, non-deterministic live calls</td></tr>
+          </tbody>
+        </table>
+        <div class="ibox" style="font-size:11px;"><strong>Rule:</strong> Real = code you own. Emulated = infrastructure you depend on but can run locally. Stubbed = third parties you cannot call deterministically.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S18: TECHNICAL DEFAULTS ══ -->
+<div class="slide" data-label="Starter Kit: Technical Defaults">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">QA Starter Kit — Technical Defaults &amp; Conventions</div>
+    <div class="ssub">Practical defaults that help QA move faster while staying aligned with the broader engineering environment</div>
+    <div class="aline"></div>
+    <div class="tcol">
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div class="ctitle">🧰 Stack &amp; Tooling Decisions</div>
+        <table class="ft">
+          <thead><tr><th>Situation</th><th>Recommendation</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Most new web projects</td><td>TypeScript + Playwright</td><td>Simpler setup, strongest documentation, easiest to align with public examples</td></tr>
+            <tr><td>.NET / backend-integration-heavy</td><td>C# + xUnit</td><td>Aligns with backend stack, good fit for integration testing</td></tr>
+            <tr><td>Backend + browser both matter</td><td>Use both</td><td>Match the layer to the stack that proves it best</td></tr>
+          </tbody>
+        </table>
+        <div class="ctitle" style="margin-top:4px;">🔌 MCP Setup</div>
+        <table class="ft">
+          <thead><tr><th>Use when…</th><th>Recommendation</th></tr></thead>
+          <tbody>
+            <tr><td>Tool is project-specific</td><td>Project <code>.mcp.json</code></td></tr>
+            <tr><td>Tool should work across projects</td><td>Standalone HTTP MCP</td></tr>
+            <tr><td>Best long-term setup</td><td>Use both — project-local + shared reusable MCPs</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div class="ctitle">🧱 Coding Patterns That Help QA Move Faster</div>
+        <div class="chk">
+          <div class="chi"><div class="chico">✅</div><div class="chtxt"><strong>Page Object Model</strong> — tests never reference selectors directly</div></div>
+          <div class="chi"><div class="chico">✅</div><div class="chtxt"><strong>Builder pattern</strong> — <code>A.Thing().ThatIsValid().With(...)</code></div></div>
+                              <div class="chi"><div class="chico">✅</div><div class="chtxt"><strong><code>data-testid</code></strong> — stable locator hook for UI automation</div></div>
+          <div class="chi"><div class="chico">✅</div><div class="chtxt"><strong><code>waitForReady()</code></strong> — semantic readiness, not ad hoc waits</div></div>
+                    <div class="chi"><div class="chico">✅</div><div class="chtxt"><strong>Secrets handling</strong> — Key Vault / env vars, never committed</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S19: STABILITY CHECKLIST ══ -->
+<div class="slide" data-label="Starter Kit: Stability Checklist">
+  <div class="hdr"><div class="brand"><div class="blogo">BSC</div><div class="btxt"><span>Transaction Science</span> · BSC Global</div></div><div class="snum"></div></div>
+  <div class="sbody">
+    <div class="stitle">QA Starter Kit — Stability &amp; Anti-Flake Checklist</div>
+    <div class="ssub">A stable suite is a usable suite. This is the checklist that keeps it that way.</div>
+    <div class="aline"></div>
+    <div class="cards c2" style="margin-bottom:11px;">
+      <div class="card">
+        <div class="cico">⏱️</div><div class="ctit">Timing &amp; Readiness</div>
+        <div class="cbod">
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:5px;">
+            <li>• Wait on semantic readiness, never network-idle</li>
+            <li>• No fixed sleeps — poll until condition with timeout</li>
+            <li>• One centralised <code>waitForReady()</code> per page</li>
+            <li>• Use realistic timeouts for cold starts</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="cico">🔒</div><div class="ctit">Isolation &amp; Data</div>
+        <div class="cbod">
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:5px;">
+            <li>• Each test creates its own data</li>
+            <li>• No shared mutable seed dependence</li>
+            <li>• Cleanup in <code>finally</code></li>
+            <li>• Serialize only what genuinely cannot run in parallel</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="cico">🎯</div><div class="ctit">Assertions &amp; Locators</div>
+        <div class="cbod">
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:5px;">
+            <li>• Assert persisted outcomes, not transient UI only</li>
+            <li>• One user-visible behaviour per test</li>
+            <li>• Prefer scoped role/name or <code>data-testid</code></li>
+            <li>• Avoid brittle deep CSS/XPath selectors</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="cico">🔍</div><div class="ctit">Flake Triage Order</div>
+        <div class="cbod">
+          <ol style="padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+            <li>Timing</li>
+            <li>Isolation</li>
+            <li>Assertion type</li>
+            <li>Locator ambiguity</li>
+            <li>Environment</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="wbox" style="font-size:11px;"><strong>Rule of thumb:</strong> quarantine confirmed flakes immediately, fix the root cause, and never hide instability with a longer sleep. A flaky test in mainline is more damaging than a missing one.</div>
+  </div>
+</div>
+
+</div>
+<div class="nav">
+  <button class="nbtn" id="prevBtn" onclick="navigate(-1)" disabled>&#8592;</button>
+  <div class="ndots" id="ndots"></div>
+  <button class="nbtn" id="nextBtn" onclick="navigate(1)">&#8594;</button>
+</div>
+<div class="kh"><kbd>←</kbd> <kbd>→</kbd></div>
+
+<script>
+const slides=document.querySelectorAll('.slide');
+const dotsEl=document.getElementById('ndots');
+const prog=document.getElementById('prog');
+let cur=0;
+slides.forEach((s,i)=>{
+  const d=document.createElement('div');
+  d.className='ndot'+(i===0?' active':'');
+  d.title=s.dataset.label||'';
+  d.onclick=()=>goTo(i);
+  dotsEl.appendChild(d);
+  const sn=s.querySelector('.snum');
+  if(sn) sn.textContent=(i+1)+' / '+slides.length;
+});
+function goTo(n){
+  slides[cur].classList.remove('active');
+  document.querySelectorAll('.ndot')[cur].classList.remove('active');
+  cur=Math.max(0,Math.min(n,slides.length-1));
+  slides[cur].classList.add('active');
+  document.querySelectorAll('.ndot')[cur].classList.add('active');
+  document.getElementById('prevBtn').disabled=cur===0;
+  document.getElementById('nextBtn').disabled=cur===slides.length-1;
+  prog.style.width=((cur+1)/slides.length*100)+'%';
+}
+function navigate(d){goTo(cur+d);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') navigate(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') navigate(-1);
+});
+prog.style.width=(1/slides.length*100)+'%';
+</script>
+</body>
+</html>
